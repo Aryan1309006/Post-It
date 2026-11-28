@@ -4,14 +4,29 @@ const User = require("../models/user");
 const postModel = require("../models/post");
 
 function findUserByEmail(email) {
-  return User.findOne({ email });
+  return User.findOne({ email }).select("+password");
 }
 
 async function createUser({ name, email, password }) {
+  const baseUsername =
+    email
+      .split("@")[0]
+      .toLowerCase()
+      .replace(/[^a-z0-9._]/g, "")
+      .slice(0, 20) || "postit";
+  let username = baseUsername;
+  let suffix = 1;
+
+  while (await User.exists({ username })) {
+    const suffixText = String(suffix++);
+    username = `${baseUsername.slice(0, 30 - suffixText.length)}${suffixText}`;
+  }
+
   return User.create({
     name,
     email,
-    password: await bcrypt.hash(password, 10),
+    username,
+    password,
   });
 }
 
@@ -36,14 +51,14 @@ function setAuthCookie(res, user) {
 }
 
 async function getApiProfile(userId) {
-  const user = await User.findById(userId).select("name email");
+  const user = await User.findById(userId).select("name email username avatar");
   if (!user) {
     return { user: null };
   }
 
   const posts = await postModel
-    .find({ user: user._id })
-    .populate("user", "name email")
+    .find({ author: user._id })
+    .populate("author", "name username email avatar")
     .sort({ createdAt: -1 });
 
   return { user, posts };

@@ -3,8 +3,8 @@ const postModel = require("../models/post");
 
 function getExplorePosts(userId) {
   return postModel
-    .find({ user: { $ne: userId } })
-    .populate("user", "name email")
+    .find({ author: { $ne: userId } })
+    .populate("author", "name username email avatar")
     .sort({ createdAt: -1 })
     .limit(20);
 }
@@ -14,19 +14,19 @@ function findById(id) {
 }
 
 function findByIdWithUser(id) {
-  return postModel.findById(id).populate("user", "name email");
+  return postModel.findById(id).populate("author", "name username email avatar");
 }
 
 async function createApiPost(postData, userId) {
   const post = await postModel.create(postData);
   await User.findByIdAndUpdate(userId, { $push: { posts: post._id } });
-  await post.populate("user", "name email");
+  await post.populate("author", "name username email avatar");
   return post;
 }
 
 async function saveWithUser(post) {
   await post.save();
-  await post.populate("user", "name email");
+  await post.populate("author", "name username email avatar");
   return post;
 }
 
@@ -50,7 +50,7 @@ async function toggleLike(postId, userId, populateUser = false) {
     new: true,
   });
   if (populateUser) {
-    await updatedPost.populate("user", "name email");
+    await updatedPost.populate("author", "name username email avatar");
   }
   return updatedPost;
 }
