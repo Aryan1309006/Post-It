@@ -26,6 +26,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/posts", postRoutes);
 app.use(apiErrorHandler);
+
 app.use((req, res) => {
   res.status(404).json({ error: "Route not found" });
 });

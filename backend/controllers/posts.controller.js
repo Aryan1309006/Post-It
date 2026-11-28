@@ -10,7 +10,7 @@ async function getById(req, res) {
   if (!post) {
     return res.status(404).json({ error: "Post not found" });
   }
-  if (post.user._id.toString() !== req.user.userid) {
+  if (post.author._id.toString() !== req.user.userid) {
     return res.status(403).json({ error: "You cannot edit this post" });
   }
 
@@ -18,14 +18,14 @@ async function getById(req, res) {
 }
 
 async function create(req, res) {
-  const content = typeof req.body.content === "string" ? req.body.content.trim() : "";
-  if (!content) {
-    return res.status(400).json({ error: "Post content is required" });
+  const caption = typeof req.body.caption === "string" ? req.body.caption.trim() : "";
+  if (!caption) {
+    return res.status(400).json({ error: "Post caption is required" });
   }
 
-  const postData = { user: req.user.userid, content };
+  const postData = { author: req.user.userid, caption };
   if (req.file) {
-    postData.imageUrl = req.file.path;
+    postData.media = [{ url: req.file.path, type: "image" }];
   }
 
   const post = await postService.createApiPost(postData, req.user.userid);
@@ -37,19 +37,19 @@ async function update(req, res) {
   if (!post) {
     return res.status(404).json({ error: "Post not found" });
   }
-  if (post.user.toString() !== req.user.userid) {
+  if (post.author.toString() !== req.user.userid) {
     return res.status(403).json({ error: "You cannot edit this post" });
   }
 
-  if (typeof req.body.content === "string") {
-    const content = req.body.content.trim();
-    if (!content) {
-      return res.status(400).json({ error: "Post content is required" });
+  if (typeof req.body.caption === "string") {
+    const caption = req.body.caption.trim();
+    if (!caption) {
+      return res.status(400).json({ error: "Post caption is required" });
     }
-    post.content = content;
+    post.caption = caption;
   }
   if (req.file) {
-    post.imageUrl = req.file.path;
+    post.media = [{ url: req.file.path, type: "image" }];
   }
 
   await postService.saveWithUser(post);
@@ -61,7 +61,7 @@ async function remove(req, res) {
   if (!post) {
     return res.status(404).json({ error: "Post not found" });
   }
-  if (post.user.toString() !== req.user.userid) {
+  if (post.author.toString() !== req.user.userid) {
     return res.status(403).json({ error: "You cannot delete this post" });
   }
 

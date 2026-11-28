@@ -24,7 +24,15 @@ async function register(req, res) {
 
   const user = await authService.createUser({ name, email, password });
   authService.setAuthCookie(res, user);
-  res.status(201).json({ user: { _id: user._id, name: user.name, email: user.email } });
+  res.status(201).json({
+    user: {
+      _id: user._id,
+      name: user.name,
+      username: user.username,
+      email: user.email,
+      avatar: user.avatar,
+    },
+  });
 }
 
 async function login(req, res) {
@@ -37,7 +45,15 @@ async function login(req, res) {
   }
 
   authService.setAuthCookie(res, user);
-  res.json({ user: { _id: user._id, name: user.name, email: user.email } });
+  res.json({
+    user: {
+      _id: user._id,
+      name: user.name,
+      username: user.username,
+      email: user.email,
+      avatar: user.avatar,
+    },
+  });
 }
 
 function logout(req, res) {

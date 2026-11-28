@@ -8,9 +8,20 @@ export async function api(path, options = {}) {
     return null;
   }
 
-  const data = await response.json();
+  const body = await response.text();
+  let data = null;
+  if (body) {
+    try {
+      data = JSON.parse(body);
+    } catch {
+      if (response.ok) {
+        throw new Error("The server returned an invalid response");
+      }
+    }
+  }
+
   if (!response.ok) {
-    throw new Error(data.error || "Something went wrong");
+    throw new Error(data?.error || `Request failed with status ${response.status}`);
   }
 
   return data;
